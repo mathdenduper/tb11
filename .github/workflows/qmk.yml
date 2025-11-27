@@ -1,4 +1,5 @@
 name: Build QMK Firmware
+
 on:
   push:
   pull_request:
@@ -6,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -13,10 +15,13 @@ jobs:
       - name: Install QMK
         run: |
           python3 -m pip install --upgrade pip
-          pip3 install qmk
+          pip install qmk
 
       - name: Setup QMK
         run: qmk setup --yes
+
+      - name: Copy keyboard into QMK folder
+        run: cp -r keyboards/tb11 ~/qmk_firmware/keyboards/
 
       - name: Build firmware
         run: qmk compile -kb tb11 -km keymap
@@ -25,4 +30,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: firmware
-          path: "*.bin"
+          path: ~/qmk_firmware/*.bin
